@@ -10,7 +10,6 @@ GEM
     addressable (2.8.7)
       public_suffix (>= 2.0.2, < 7.0)
     ast (2.4.2)
-    base64 (0.2.0)
     bigdecimal (3.1.8)
     bigdecimal (3.1.8-java)
     crack (1.0.0)
@@ -51,9 +50,9 @@ GEM
     ruby-progressbar (1.13.0)
     test-unit (3.6.1)
       power_assert
+    tsort (0.2.0)
     unicode-display_width (2.6.0)
-    vcr (6.3.1)
-      base64
+    vcr (6.4.1)
     webmock (3.24.0)
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
@@ -74,5 +73,6 @@ DEPENDENCIES
   rubocop-rake (~> 0.6.0)
   rubygems-await!
   test-unit (~> 3.0)
+  tsort
   vcr (~> 6.2)
   webmock (~> 3.19)
