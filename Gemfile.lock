@@ -63,7 +63,9 @@ PLATFORMS
   arm64-darwin
   arm64-linux
   java
+  x64-mingw-ucrt
   x86-linux
+  x86_64-darwin
   x86_64-linux
 
 DEPENDENCIES

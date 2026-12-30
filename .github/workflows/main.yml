@@ -12,44 +12,22 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    name: Test on ${{ matrix.os.name }} (${{ matrix.ruby.name }})
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} / Ruby ${{ matrix.ruby }} / Bundler ${{ matrix.bundler }}
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - { name: Ubuntu, value: ubuntu-22.04 }
-
-        ruby:
-          - { name: ruby-3.1, value: "3.1" }
-          - { name: ruby-3.2, value: "3.2" }
-          - { name: ruby-3.3, value: "3.3" }
-          - { name: ruby-3.4, value: "3.4" }
-          - { name: ruby-4.0, value: "4.0" }
-          - { name: ruby-4.1, value: "4.1" }
-
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+        ruby: ["3.3"]
+        bundler: ["2.5.22", "4.1.4"]
         include:
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.1, value: "3.1" }
-            timeout: 10
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.2, value: "3.2" }
-            timeout: 10
-          - os: { name: macOS, value: macos-12 }
-            ruby: { name: ruby-3.3, value: "3.3" }
-            timeout: 10
-          - os: { name: Windows, value: windows-2022 }
-            ruby: { name: ruby-3.1, value: "3.1" }
-            timeout: 20
-          - os: { name: Windows, value: windows-2022 }
-            ruby: { name: ruby-3.2, value: "3.2" }
-            timeout: 20
-          - ruby: { name: truffleruby, value: truffleruby }
-            timeout: 20
-          - ruby: { name: ruby-head, value: ruby-head }
-            timeout: 20
-          # - ruby: { name: jruby-9.4, value: jruby-9.4 }
-          #   timeout: 20
+          - { os: ubuntu-latest, ruby: "3.1", bundler: "2.6.9" }
+          - { os: ubuntu-latest, ruby: "3.2", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "3.4", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "4.0", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: "4.1", bundler: "4.1.4" }
+          - { os: ubuntu-latest, ruby: ruby-head, bundler: default }
+          - { os: ubuntu-latest, ruby: truffleruby, bundler: default }
 
     steps:
       - name: Harden Runner
@@ -61,10 +39,24 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: ${{ matrix.ruby.value }}
+          ruby-version: ${{ matrix.ruby }}
+          bundler: ${{ matrix.bundler }}
+          # Match the RubyGems client to Bundler 4.1 on older interpreters.
+          rubygems: ${{ matrix.bundler == '4.1.4' && '4.1.4' || 'default' }}
           bundler-cache: true
+      - name: Verify toolchain
+        if: matrix.bundler != 'default'
+        env:
+          EXPECTED_BUNDLER: ${{ matrix.bundler }}
+        shell: bash
+        run: |
+          bundle exec ruby -e '
+            puts RUBY_DESCRIPTION, Bundler::VERSION
+            expected = ENV.fetch("EXPECTED_BUNDLER")
+            abort "Expected Bundler #{expected}" unless Bundler::VERSION == expected
+          '
       - name: Run the default task
-        run: bin/rake
+        run: bundle exec rake
 
   all:
     name: Test All
