@@ -26,7 +26,10 @@ module Gem
 
         accept_uri_http
 
-        add_option(:"Local/Remote", "-s", "--source URL", URI::HTTP,
+        # Before RubyGems 3.5.6, accept_uri_http registers the standard library
+        # class even when Bundler defines Gem::URI as an alias for Bundler::URI.
+        source_type = Gem.rubygems_version < Gem::Version.new("3.5.6") ? ::URI::HTTP : Gem::URI::HTTP
+        add_option(:"Local/Remote", "-s", "--source URL", source_type,
                    "Append URL to list of remote gem sources") do |source, options|
           options[:source] = source
         end

@@ -112,6 +112,11 @@ module Rubygems
       assert_equal({ "example" => Set[pending] }, missing)
     end
 
+    test "accepts an explicit HTTPS source" do
+      @cmd.handle_options %w[--source https://example.org/ example:1.0.0]
+      assert_equal "https://example.org/", @cmd.options[:source]
+    end
+
     test "run with no args" do
       e = assert_raise Gem::CommandLineError do
         invoke
