@@ -83,6 +83,35 @@ module Rubygems
       end
     end
 
+    test "info reads parser-backed clients regardless of their namespace" do
+      client = Object.new
+      client.instance_variable_set(:@parser, Object.new)
+      client.define_singleton_method(:info) { |name| [[name, "1.0.0", "ruby"]] }
+
+      assert_info_lookup(client)
+    end
+
+    test "info refreshes legacy clients before reading cached dependencies" do
+      cache = Object.new
+      client = Object.new
+      client.instance_variable_set(:@cache, cache)
+      client.define_singleton_method(:update_info) do |name|
+        cache.define_singleton_method(:dependencies) { |key| key == name ? [["1.0.0", "ruby"]] : [] }
+      end
+
+      assert_info_lookup(client)
+    end
+
+    def assert_info_lookup(client)
+      found = Gem::NameTuple.new("example", "1.0.0", "ruby")
+      pending = Gem::NameTuple.new("example", "2.0.0", "ruby")
+      awaiter = Await::InfoAwaiter.new([found, pending], "https://rubygems.org/", Time.now + 10)
+      awaiter.define_singleton_method(:compact_index_client) { client }
+      missing = awaiter.collection
+      capture_output { awaiter.process_collection(missing) }
+      assert_equal({ "example" => Set[pending] }, missing)
+    end
+
     test "run with no args" do
       e = assert_raise Gem::CommandLineError do
         invoke
