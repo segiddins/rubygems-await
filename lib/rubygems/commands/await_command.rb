@@ -153,6 +153,7 @@ module Gem
       private
 
       def log(level: "info", tags: nil)
+        return if options[:silent]
         return unless Bundler.ui.level(level)
 
         s = Time.now.to_s << " "
